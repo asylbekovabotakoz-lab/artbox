@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArtBox — Интернет-магазин</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #000000;
+    --sale: #5982a2;
+    --old: #8da9bf;
+    --link-blue: #529ed8;
+    --card-radius: 22px;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, .18);
+    --input-bg: #ebebeb;
+    --border: #000000;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Jost', Arial, sans-serif;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input, textarea { font: inherit; }
+
+  .wrap {
+    max-width: 1532px;
+    margin: 0 auto;
+    padding: 0 63px;
+  }
+
+  /* ==================== ШАПКА ==================== */
+  header.top {
+    background: #000;
+    color: #fff;
+    height: 118px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  header.top .wrap {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 24px;
+  }
+  .logo-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    height: 66px;
+    border: 2.5px solid #fff;
+    background: #000;
+    color: #fff;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.02;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    transition: transform .15s ease;
+  }
+  .logo-btn:hover { transform: scale(1.04); }
+
+  nav.main-nav {
+    display: flex;
+    align-items: center;
+    margin: 0 auto;
+    gap: 38px;
+  }
+  nav.main-nav a {
+    font-weight: 600;
+    font-size: 24px;
+    white-space: nowrap;
+    transition: opacity .15s ease;
+  }
+  nav.main-nav a:hover { opacity: 0.72; }
+
+  .icons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 50%;
+    transition: background .15s ease;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.14); }
+  .icon-btn svg {
+    width: 28px;
+    height: 28px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 2;
+    display: block;
+  }
+  .badge {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--link-blue);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .badge.show { display: inline-flex; }
+
+  .burger {
+    display: none;
+    padding: 6px;
+    color: #fff;
+  }
+  .burger svg { width: 24px; height: 24px; stroke: #fff; stroke-width: 2; }
+
+  /* Мобильное меню */
+  .mobile-menu {
+    display: none;
+    background: #111;
+    color: #fff;
+    padding: 12px 25px 20px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+  .mobile-menu.open { display: flex; flex-direction: column; gap: 14px; }
+  .mobile-menu a { font-size: 18px; font-weight: 500; padding: 4px 0; }
+
+  /* ==================== БАННЕР ==================== */
+  .hero {
+    margin-top: 52px;
+    height: 280px;
+    border: 1px solid var(--border);
+    background-color: #fff;
+    background-image:
+      linear-gradient(#d3d3d3 1px, transparent 1px),
+      linear-gradient(90deg, #d3d3d3 1px, transparent 1px);
+    background-size: 16px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero.dashed {
+    background-image:
+      linear-gradient(90deg, #d3d3d3 50%, transparent 50%),
+      linear-gradient(#d3d3d3 50%, transparent 50%);
+    background-size: 18px 18px;
+  }
+  .hero span {
+    background: rgba(255, 255, 255, 0.94);
+    padding: 8px 34px;
+    font-size: 46px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  /* ==================== КАТЕГОРИИ ==================== */
+  .cats {
+    display: flex;
+    margin-top: 28px;
+    border: 1px solid var(--border);
+    height: 92px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cats button {
+    flex: 1;
+    min-width: fit-content;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    font-size: 28px;
+    font-weight: 400;
+    border-left: 1px solid var(--border);
+    transition: background .15s ease, color .15s ease;
+    white-space: nowrap;
+  }
+  .cats button:first-child { border-left: 0; }
+  .cats button:hover { background: #f3f3f3; }
+  .cats button.active {
+    background: #000;
+    color: #fff;
+  }
+
+  /* ==================== СЕТКА ТОВАРОВ ==================== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 72px;
+    row-gap: 64px;
+    margin-top: 80px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    max-width: 320px;
+    width: 100%;
+    margin: 0 auto;
+    cursor: pointer;
+    position: relative;
+  }
+  .thumb {
+    position: relative;
+    height: 230px;
+    border-radius: var(--card-radius);
+    background: #f5f5f5;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .card:hover .thumb {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .22);
+  }
+  .thumb svg {
+    width: 84%;
+    height: 84%;
+    display: block;
+  }
+  .fav-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    z-index: 2;
+  }
+  .fav-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: #000;
+    fill: none;
+    stroke-width: 2;
+  }
+  .fav-btn.active svg {
+    fill: #e11d48;
+    stroke: #e11d48;
+  }
+
+  .card .name {
+    font-size: 21px;
+    margin: 18px 0 4px;
+    line-height: 1.22;
+    font-weight: 400;
+  }
+  .card .meta {
+    font-size: 16px;
+    color: #111;
+    margin-bottom: 4px;
+  }
+  .stars { letter-spacing: 1px; color: #000; }
+  .card .price {
+    font-size: 21px;
+    margin-top: 2px;
+  }
+  .price .sale { color: var(--sale); font-weight: 500; }
+  .price .old { color: var(--old); text-decoration: line-through; margin: 0 8px; }
+  .price .disc { color: #000; }
+
+  .card .buy {
+    align-self: center;
+    margin-top: 16px;
+    font-size: 24px;
+    font-weight: 400;
+    padding: 4px 10px;
+    border-bottom: 1.5px solid transparent;
+    transition: border-color .15s ease, opacity .15s ease;
+  }
+  .card .buy:hover { border-bottom-color: #000; }
+
+  /* ==================== ПАГИНАЦИЯ ==================== */
+  .pager {
+    margin-top: 76px;
+    text-align: center;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .pager button {
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: background .15s ease;
+  }
+  .pager button:hover { background: #f0f0f0; }
+  .pager button.active { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
+
+  /* ==================== СТРАНИЦА ТОВАРА ==================== */
+  .breadcrumbs {
+    margin-top: 40px;
+    font-size: 18px;
+    color: #222;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .breadcrumbs a:hover { text-decoration: underline; }
+
+  .detail-top {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 64px;
+    margin-top: 32px;
+    align-items: start;
+  }
+  .gallery-main {
+    height: 440px;
+    border-radius: var(--card-radius);
+    background: #f5f5f5;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .gallery-main svg { width: 82%; height: 82%; }
+  .gallery-thumbs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .gallery-thumb {
+    height: 170px;
+    border-radius: var(--card-radius);
+    background: #f5f5f5;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid transparent;
+    transition: border-color .15s ease, transform .15s ease;
+    overflow: hidden;
+  }
+  .gallery-thumb svg { width: 82%; height: 82%; }
+  .gallery-thumb.active { border-color: #000; }
+  .gallery-thumb:hover { transform: translateY(-2px); }
+
+  .detail-info h1 {
+    font-size: 38px;
+    font-weight: 400;
+    margin: 0 0 8px;
+    line-height: 1.15;
+  }
+  .detail-meta { font-size: 20px; margin-bottom: 10px; }
+  .detail-price { font-size: 28px; margin-bottom: 24px; }
+
+  .qty-row {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #000;
+    height: 48px;
+    margin-bottom: 22px;
+  }
+  .qty-row button {
+    width: 48px;
+    height: 100%;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qty-row button:hover { background: #f2f2f2; }
+  .qty-row span {
+    min-width: 48px;
+    text-align: center;
+    font-size: 20px;
+  }
+
+  .btn-black {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: 54px;
+    background: #000;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 500;
+    transition: opacity .15s ease, transform .1s ease;
+  }
+  .btn-black:hover { opacity: 0.88; }
+  .btn-black:active { transform: scale(0.99); }
+
+  .detail-desc {
+    margin-top: 28px;
+    font-size: 19px;
+    line-height: 1.55;
+    max-width: 560px;
+  }
+
+  /* Отзывы */
+  .reviews-section {
+    margin-top: 56px;
+  }
+  .reviews-section h2 {
+    font-size: 26px;
+    font-weight: 400;
+    margin: 0 0 6px;
+  }
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin: 28px 0 36px;
+  }
+  .review-card {
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .review-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .review-form {
+    display: none;
+    max-width: 520px;
+    margin-bottom: 24px;
+    padding: 20px;
+    border: 1px solid #000;
+    background: #fafafa;
+  }
+  .review-form.open { display: block; }
+  .review-form input, .review-form textarea, .review-form select {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border: 1px solid #ccc;
+    background: #fff;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    font-size: 20px;
+  }
+  .back-link:hover { opacity: 0.7; }
+
+  /* Вам также может понравиться */
+  .related-section {
+    margin-top: 72px;
+    padding-top: 48px;
+    border-top: 1px solid #000;
+  }
+  .related-section h2 {
+    font-size: 28px;
+    font-weight: 400;
+    margin: 0 0 36px;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+  .related-card {
+    cursor: pointer;
+  }
+  .related-card .thumb {
+    height: 190px;
+  }
+  .related-card .name {
+    font-size: 18px;
+    margin: 14px 0 4px;
+  }
+  .related-card .price {
+    font-size: 19px;
+  }
+
+  /* ==================== ПОДВАЛ ==================== */
+  footer {
+    margin-top: 110px;
+    border-top: 1px solid #000;
+    padding: 46px 0 64px;
+    font-size: 20px;
+    color: #333;
+  }
+  .footer-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 36px;
+    flex-wrap: wrap;
+  }
+  .sub-label {
+    width: 280px;
+    font-size: 22px;
+    color: #222;
+  }
+  .sub-form {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex: 1;
+    min-width: 280px;
+  }
+  .sub-form input {
+    width: 100%;
+    max-width: 520px;
+    height: 54px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--input-bg);
+    padding: 0 28px;
+    font-size: 20px;
+    color: #000;
+    outline: none;
+  }
+  .sub-form button {
+    font-size: 21px;
+    white-space: nowrap;
+    padding: 10px 4px;
+    border-bottom: 1.5px solid transparent;
+  }
+  .sub-form button:hover { border-bottom-color: #000; }
+
+  .contacts {
+    margin-left: auto;
+    line-height: 1.65;
+    font-size: 20px;
+  }
+  .footer-links {
+    margin-top: 48px;
+    line-height: 1.9;
+    font-size: 20px;
+  }
+  .footer-links a { display: block; width: fit-content; }
+  .footer-links a:hover { text-decoration: underline; }
+  .footer-links a.blue { color: var(--link-blue); }
+
+  /* ==================== МОДАЛЬНЫЕ ОКНА И КОРЗИНА ==================== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay.open { display: flex; }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform .25s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -8px 0 30px rgba(0,0,0,0.18);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #000;
+  }
+  .drawer-head h3 { margin: 0; font-size: 24px; font-weight: 500; }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+  }
+  .drawer-foot {
+    padding: 20px 24px;
+    border-top: 1px solid #000;
+  }
+  .cart-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e5e5e5;
+    align-items: center;
+  }
+  .cart-item-img {
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    background: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cart-item-img svg { width: 80%; height: 80%; }
+  .cart-item-info { flex: 1; min-width: 0; }
+  .cart-item-title { font-size: 16px; margin-bottom: 4px; }
+  .cart-item-price { font-size: 16px; font-weight: 500; }
+  .cart-item-qty {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    margin-top: 6px;
+  }
+  .cart-item-qty button { width: 28px; height: 28px; font-size: 16px; }
+  .cart-item-qty span { padding: 0 10px; font-size: 14px; }
+
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 440px;
+    padding: 32px;
+    border: 1px solid #000;
+    position: relative;
+  }
+  .modal h3 { margin: 0 0 20px; font-size: 26px; font-weight: 500; }
+  .modal input {
+    width: 100%;
+    height: 48px;
+    border: 1px solid #ccc;
+    padding: 0 14px;
+    margin-bottom: 14px;
+    font-size: 16px;
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #000;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ==================== АДАПТИВ: ПЛАНШЕТ ==================== */
+  @media (max-width: 1023px) {
+    .wrap { padding: 0 32px; }
+    header.top { height: 80px; }
+    .logo-btn { width: 48px; height: 48px; font-size: 15px; border-width: 2px; }
+    nav.main-nav { gap: 22px; }
+    nav.main-nav a { font-size: 17px; }
+    .icon-btn svg { width: 23px; height: 23px; }
+    .hero { height: 200px; margin-top: 32px; }
+    .hero span { font-size: 32px; }
+    .cats { height: 64px; }
+    .cats button { font-size: 19px; padding: 0 12px; }
+    .grid { grid-template-columns: repeat(2, 1fr); column-gap: 36px; row-gap: 48px; margin-top: 52px; }
+    .detail-top { grid-template-columns: 1fr; gap: 36px; }
+    .gallery-main { height: 360px; }
+    .related-grid { grid-template-columns: repeat(2, 1fr); }
+    .sub-label { width: auto; }
+    .contacts { margin-left: 0; }
+  }
+
+  /* ==================== АДАПТИВ: МОБИЛЬНЫЙ ==================== */
+  @media (max-width: 767px) {
+    .wrap { padding: 0 20px; }
+    header.top { height: 54px; }
+    .logo-btn { width: 36px; height: 36px; font-size: 11px; border-width: 1.5px; }
+    nav.main-nav { display: none; }
+    .burger { display: inline-flex; margin-left: auto; }
+    .icons { gap: 10px; }
+    .icon-btn { padding: 4px; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .hero { height: 110px; margin-top: 20px; }
+    .hero span { font-size: 20px; padding: 4px 16px; }
+    .cats { height: 42px; margin-top: 16px; }
+    .cats button { font-size: 12px; padding: 0 10px; }
+    .grid { grid-template-columns: 1fr; row-gap: 36px; margin-top: 32px; }
+    .card { max-width: 100%; }
+    .thumb { height: 240px; }
+    .card .name, .card .price, .card .buy { font-size: 18px; }
+    .pager { font-size: 20px; margin-top: 44px; gap: 10px; }
+    .detail-info h1 { font-size: 26px; }
+    .reviews-grid { grid-template-columns: 1fr; gap: 24px; }
+    .related-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .related-card .thumb { height: 140px; }
+    .sub-form { flex-direction: column; align-items: stretch; gap: 12px; }
+    footer { font-size: 16px; margin-top: 64px; padding: 32px 0 44px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <button class="logo-btn" id="logoBtn" type="button" aria-label="На главную ArtBox">
+      <span>Art</span>
+      <span>Box</span>
+    </button>
+
+    <nav class="main-nav" aria-label="Основное меню">
+      <a href="#delivery" data-toast="Раздел «Доставка и оплата»: бесплатная доставка от 15 000 ₸">Доставка и оплата</a>
+      <a href="#sales" data-cat="НОВЫЕ">Скидки и акции</a>
+      <a href="#news" data-toast="Раздел «Новости» скоро обновится">Новости</a>
+      <a href="#auth" id="openAuth">Войти/Регистрация</a>
+    </nav>
+
+    <button class="burger" id="burgerBtn" type="button" aria-label="Меню">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="icons">
+      <button class="icon-btn" id="profileIcon" type="button" aria-label="Профиль">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19c1.4-2.4 3.3-3.5 5.5-3.5s4.1 1.1 5.5 3.5"/></svg>
+      </button>
+      <button class="icon-btn" id="favIcon" type="button" aria-label="Избранное">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+        <span class="badge" id="favBadge">0</span>
+      </button>
+      <button class="icon-btn" id="cartIcon" type="button" aria-label="Корзина">
+        <svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span class="badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#delivery" data-toast="Бесплатная доставка от 15 000 ₸">Доставка и оплата</a>
+    <a href="#sales" data-cat="НОВЫЕ">Скидки и акции</a>
+    <a href="#news" data-toast="Раздел «Новости» скоро обновится">Новости</a>
+    <a href="#auth" id="openAuthMobile">Войти/Регистрация</a>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="sub-label">Подписаться на новости и акции</div>
+      <form class="sub-form" id="subForm">
+        <input type="email" id="subEmail" placeholder="Email" required aria-label="Email">
+        <button type="submit">Подписаться</button>
+      </form>
+      <div class="contacts">
+        Контакты<br>
+        +7 778 467 7705<br>
+        artbox@gmail.com
+      </div>
+    </div>
+    <div class="footer-links">
+      Интернет-магазин<br>
+      <a class="blue" id="footerCatalog">Каталог товаров</a>
+      <a data-toast="Доставка по Казахстану от 1 дня">Доставка и оплата</a>
+      <a id="footerSales">Скидки и акции</a>
+      <a class="blue" data-toast="Телефон: +7 778 467 7705">Контакты</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Корзина (выдвижная панель) -->
+<div class="overlay" id="cartOverlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Корзина">
+  <div class="drawer-head">
+    <h3>Корзина</h3>
+    <button type="button" id="closeCart" style="font-size:28px;line-height:1;">&times;</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot">
+    <div style="display:flex;justify-content:space-between;font-size:22px;margin-bottom:16px;">
+      <span>Итого:</span>
+      <strong id="cartTotal">0 ₸</strong>
+    </div>
+    <button class="btn-black" style="max-width:none;" id="checkoutBtn" type="button">Оформить заказ</button>
+  </div>
+</aside>
+
+<!-- Модальное окно авторизации -->
+<div class="overlay" id="authOverlay">
+  <div class="modal">
+    <button class="modal-close" id="closeAuth" type="button">&times;</button>
+    <h3>Войти / Регистрация</h3>
+    <form id="authForm">
+      <input type="email" placeholder="Email" required>
+      <input type="password" placeholder="Пароль" required>
+      <button class="btn-black" style="max-width:none;margin-top:6px;" type="submit">Войти</button>
+    </form>
+  </div>
+</div>
+
+<!-- Toast-уведомление -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // Аккуратные SVG-иллюстрации товаров в стиле макета
+  function artSVG(type, variant = 0) {
+    const palettes = {
+      notebooks: [
+        ['#c96c45', '#6e8ea8'],
+        ['#e9e1cf', '#3d4045'],
+        ['#d7d2c8', '#c96c45']
+      ],
+      markers: [['#2563eb', '#16a34a', '#eab308', '#dc2626', '#111827']],
+      case: [['#8b4513', '#5c2c0c']],
+      eraser: [['#facc15', '#f472b6', '#334155']],
+      paints: [['#ffffff', '#e11d48', '#2563eb', '#16a34a', '#facc15']],
+      envelope: [['#4d7c0f', '#2563eb', '#ea580c', '#d97706', '#a5b4fc']],
+      stamps: [['#1e293b', '#dc2626', '#16a34a', '#eab308']],
+      pen: [['#ef4444', '#3b82f6', '#facc15', '#22c55e', '#f97316']],
+      calendar: [['#f8fafc', '#111827']],
+      storage: [['#14532d', '#166534']],
+      sandwich: [['#facc15', '#dc2626', '#22c55e', '#d97706']],
+      planner: [['#e5e7eb', '#d8b4a0', '#f97316']],
+      acc1: [['#475569', '#ca8a04']],
+      acc2: [['#16a34a', '#15803d']],
+      acc3: [['#facc15', '#f43f5e']],
+      acc4: [['#334155', '#166534']],
+      acc5: [['#d6d3d1', '#78716c']],
+      acc6: [['#44403c', '#ca8a04', '#4d7c0f', '#1e293b']],
+      rel1: [['#ea580c', '#111827']],
+      rel2: [['#fef08a', '#f97316', '#e5e7eb']],
+      rel3: [['#f8fafc', '#93c5fd']],
+      rel4: [['#111827', '#e5e7eb']]
+    };
+
+    switch (type) {
+      case 'notebooks': {
+        const [c1, c2] = palettes.notebooks[variant % 3];
+        return `<svg viewBox="0 0 240 180">
+          <rect x="28" y="20" width="84" height="140" rx="4" fill="${c1}"/>
+          <path d="M40 36h60M40 50h60M40 64h60M40 78h60M40 92h60M40 106h60" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+          <rect x="128" y="20" width="84" height="140" rx="4" fill="${c2}"/>
+          <path d="M140 36h60M140 50h60M140 64h60M140 78h60M140 92h60M140 106h60" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+        </svg>`;
+      }
+      case 'markers':
+        return `<svg viewBox="0 0 240 180">
+          ${['#111827','#2563eb','#16a34a','#eab308','#dc2626'].map((c,i)=>`
+            <rect x="42" y="${38+i*22}" width="156" height="13" rx="6" fill="#e5e7eb"/>
+            <rect x="42" y="${38+i*22}" width="42" height="13" rx="4" fill="${c}"/>
+            <rect x="178" y="${38+i*22}" width="20" height="13" rx="3" fill="${c}"/>
+          `).join('')}
+        </svg>`;
+      case 'case':
+        return `<svg viewBox="0 0 240 180">
+          <rect x="30" y="64" width="166" height="58" rx="6" fill="#8b4513"/>
+          <path d="M36 74h154" stroke="#5c2c0c" stroke-width="2" stroke-dasharray="4 3"/>
+          <rect x="192" y="54" width="22" height="10" rx="3" transform="rotate(-30 192 54)" fill="#70350d"/>
+        </svg>`;
+      case 'eraser':
+        return `<svg viewBox="0 0 240 180">
+          <g transform="rotate(-6 120 90)">
+            <rect x="64" y="68" width="110" height="44" rx="4" fill="#facc15"/>
+            <polygon points="64,68 34,90 64,112" fill="#e5c79e"/>
+            <polygon points="44,83 34,90 44,97" fill="#1e293b"/>
+            <rect x="174" y="68" width="14" height="44" fill="#64748b"/>
+            <rect x="188" y="68" width="22" height="44" rx="4" fill="#f472b6"/>
+          </g>
+        </svg>`;
+      case 'paints': {
+        const colors = ['#dc2626','#ea580c','#facc15','#16a34a','#0ea5e9','#2563eb','#7c3aed','#db2777','#78350f','#111827','#0d9488','#84cc16'];
+        return `<svg viewBox="0 0 240 180">
+          <rect x="30" y="34" width="180" height="112" rx="10" fill="#ffffff" stroke="#d4d4d4" stroke-width="2"/>
+          ${colors.map((c,i)=>`<circle cx="${58 + (i%4)*41}" cy="${60 + Math.floor(i/4)*30}" r="11" fill="${c}"/>`).join('')}
+        </svg>`;
+      }
+      case 'envelope': {
+        const cols = ['#4d7c0f','#2563eb','#ea580c','#d97706','#a5b4fc'];
+        return `<svg viewBox="0 0 240 180">
+          ${cols.map((c,i)=>`
+            <rect x="${28+i*38}" y="30" width="34" height="120" rx="2" fill="${c}"/>
+            <polygon points="${28+i*38},30 ${62+i*38},30 ${45+i*38},66" fill="rgba(0,0,0,.18)"/>
+          `).join('')}
+        </svg>`;
+      }
+      case 'stamps':
+        return `<svg viewBox="0 0 240 180">
+          ${[0,1,2,3,4,5].map(i=>{
+            const x = 36 + (i%3)*60, y = 40 + Math.floor(i/3)*56;
+            const fl = ['#ef4444','#facc15','#22c55e','#ec4899','#38bdf8','#fb923c'][i];
+            return `<rect x="${x}" y="${y}" width="48" height="44" rx="2" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+              <circle cx="${x+24}" cy="${y+22}" r="9" fill="${fl}"/>`;
+          }).join('')}
+        </svg>`;
+      case 'pen': {
+        const cols = ['#ef4444','#3b82f6','#facc15','#22c55e','#f97316','#ec4899'];
+        return `<svg viewBox="0 0 240 180">
+          ${cols.map((c,i)=>`
+            <rect x="${44+i*27}" y="32" width="12" height="114" rx="6" fill="${c}"/>
+            <rect x="${47+i*27}" y="22" width="6" height="14" rx="2" fill="#94a3b8"/>
+          `).join('')}
+        </svg>`;
+      }
+      case 'calendar':
+        return `<svg viewBox="0 0 240 180">
+          <rect x="44" y="24" width="152" height="132" rx="6" fill="#fff" stroke="#d4d4d4" stroke-width="2"/>
+          <circle cx="80" cy="54" r="10" fill="none" stroke="#111" stroke-width="6"/>
+          <circle cx="152" cy="126" r="10" fill="none" stroke="#111" stroke-width="6"/>
+          ${[0,1,2,3,4,5].map(i=>`<text x="${60+i*22}" y="94" font-size="13" fill="#444" font-family="Jost">${i+12}</text>`).join('')}
+        </svg>`;
+      case 'storage':
+        return `<svg viewBox="0 0 240 180">
+          <rect x="34" y="96" width="172" height="36" rx="4" fill="#14532d"/>
+          <rect x="50" y="66" width="140" height="32" rx="4" fill="#166534"/>
+          <rect x="74" y="48" width="92" height="20" rx="3" fill="#15803d"/>
+        </svg>`;
+      case 'sandwich':
+        return `<svg viewBox="0 0 240 180">
+          <ellipse cx="120" cy="112" rx="70" ry="26" fill="#d97706"/>
+          <ellipse cx="120" cy="96" rx="74" ry="22" fill="#22c55e"/>
+          <ellipse cx="120" cy="84" rx="68" ry="20" fill="#dc2626"/>
+          <ellipse cx="120" cy="72" rx="72" ry="26" fill="#facc15"/>
+        </svg>`;
+      case 'planner':
+        return `<svg viewBox="0 0 240 180">
+          <rect x="44" y="28" width="46" height="124" rx="3" fill="#e5e7eb"/>
+          <rect x="97" y="28" width="46" height="124" rx="3" fill="#d8b4a0"/>
+          <rect x="150" y="28" width="46" height="124" rx="3" fill="#f97316"/>
+          <text x="52" y="60" font-size="9" fill="#333" font-family="Jost">Day</text>
+          <text x="105" y="60" font-size="9" fill="#333" font-family="Jost">Day</text>
+          <text x="158" y="60" font-size="9" fill="#fff" font-family="Jost">Day</text>
+        </svg>`;
+      case 'rel1':
+        return `<svg viewBox="0 0 240 180">
+          <rect x="70" y="24" width="100" height="132" rx="4" fill="#fff" stroke="#e5e5e5" stroke-width="2"/>
+          <rect x="92" y="76" width="56" height="36" rx="6" fill="#ea580c"/>
+          <rect x="104" y="54" width="32" height="24" fill="#111827"/>
+        </svg>`;
+      case 'rel2':
+        return `<svg viewBox="0 0 240 180">
+          <rect x="34" y="34" width="76" height="112" rx="4" fill="#fef08a"/>
+          <rect x="124" y="34" width="82" height="112" rx="4" fill="#e5e7eb"/>
+          <rect x="166" y="70" width="40" height="60" rx="2" fill="#f97316"/>
+        </svg>`;
+      case 'rel3':
+        return `<svg viewBox="0 0 240 180">
+          <rect x="36" y="28" width="78" height="124" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="126" y="28" width="78" height="124" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M46 28v124M66 28v124M86 28v124M106 28v124M36 52h78M36 76h78M36 100h78M36 124h78" stroke="#93c5fd" stroke-width="1"/>
+          <path d="M136 28v124M156 28v124M176 28v124M196 28v124M126 52h78M126 76h78M126 100h78M126 124h78" stroke="#a5b4fc" stroke-width="1"/>
+        </svg>`;
+      case 'rel4':
+        return `<svg viewBox="0 0 240 180">
+          <rect x="44" y="36" width="152" height="108" rx="4" fill="#111827"/>
+          <path d="M44 64h152M44 92h152M44 120h152" stroke="#fff" stroke-width="6" stroke-dasharray="10 8" opacity=".6"/>
+          <rect x="86" y="64" width="68" height="52" rx="2" fill="#fff"/>
+        </svg>`;
+      default:
+        return `<svg viewBox="0 0 240 180"><rect x="60" y="40" width="120" height="100" rx="12" fill="#cbd5e1"/></svg>`;
+    }
+  }
+
+  // Формат цены
+  const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
+
+  // Каталог товаров
+  const PRODUCTS = {
+    notebooks: { id: 'notebooks', cat: 'НОВЫЕ', name: 'Блокноты ArtBook', r: '4,9', n: 18, price: 2790, old: 3290, disc: '−19%', svg: 'notebooks' },
+    markers:   { id: 'markers',   cat: 'НОВЫЕ', name: 'Цветные фломастеры', r: '4,8', n: 26, price: 2490, old: 3200, disc: '−17%', svg: 'markers' },
+    case:      { id: 'case',      cat: 'НОВЫЕ', name: 'Пенал', r: '4,8', n: 32, price: 1900, svg: 'case' },
+    eraser:    { id: 'eraser',    cat: 'НОВЫЕ', name: 'Ластик для карандаша', r: '4,9', n: 15, price: 1750, svg: 'eraser' },
+    paints:    { id: 'paints',    cat: 'НОВЫЕ', name: 'Набор Красок P&C', r: '4,8', n: 32, price: 7490, svg: 'paints' },
+    envelope:  { id: 'envelope',  cat: 'НОВЫЕ', name: 'Пенал в виде конверта', r: '4,8', n: 22, price: 11890, svg: 'envelope' },
+    stamps:    { id: 'stamps',    cat: 'НОВЫЕ', name: 'Почтовые марки с изображением болгарской флоры', r: '4,9', n: 15, price: 1750, svg: 'stamps' },
+    pen:       { id: 'pen',       cat: 'НОВЫЕ', name: 'Шариковая ручка цветная', r: '4,8', n: 32, price: 2750, svg: 'pen' },
+    calendar:  { id: 'calendar',  cat: 'НОВЫЕ', name: 'Вечный календарь', r: '4,8', n: 22, price: 28890, svg: 'calendar' },
+    storage:   { id: 'storage',   cat: 'НОВЫЕ', name: 'Металлический набор для хранения', r: '4,9', n: 4, price: 8990, svg: 'storage' },
+    sandwich:  { id: 'sandwich',  cat: 'НОВЫЕ', name: 'Сендвич карточка', r: '4,8', n: 32, price: 5950, svg: 'sandwich' },
+    planner:   { id: 'planner',   cat: 'НОВЫЕ', name: 'Ежедневник DayPlan', r: '4,8', n: 22, price: 6890, svg: 'planner' },
+
+    // Похожие товары (со страницы товара)
+    rel1: { id: 'rel1', cat: 'БУМАГА', name: 'Блокнот - открытка', r: '4,9', n: 12, price: 1900, svg: 'rel1' },
+    rel2: { id: 'rel2', cat: 'БУМАГА', name: 'Карманный блокнот', r: '4,8', n: 9, price: 3780, svg: 'rel2' },
+    rel3: { id: 'rel3', cat: 'БУМАГА', name: 'Блокнот в сетке', r: '4,9', n: 21, price: 4940, svg: 'rel3' },
+    rel4: { id: 'rel4', cat: 'БУМАГА', name: 'Блокнот для записей', r: '4,7', n: 14, price: 3100, svg: 'rel4' }
+  };
+
+  const CATEGORIES = ['НОВЫЕ', 'РОЖДЕСТВО', 'ПИСЬМО', 'РИСОВАНИЕ', 'АКСЕССУАРЫ', 'БУМАГА'];
+  const NEW_LIST = ['notebooks','markers','case','eraser','paints','envelope','stamps','pen','calendar','storage','sandwich','planner'];
+  const ACC_LIST = ['planner','markers','pen','notebooks','case','envelope','paints','stamps','calendar','storage','sandwich','eraser'];
+
+  // Состояние приложения
+  let state = {
+    view: 'catalog', // 'catalog' | 'product'
+    category: 'НОВЫЕ',
+    page: 1,
+    activeProductId: 'notebooks',
+    activeThumb: 0,
+    detailQty: 1,
+    cart: {},       // { id: qty }
+    favs: new Set(),
+    reviews: [
+      { author: 'Светлана', date: '18 октября', stars: 5, text: 'Очень удобный, качество супер!' },
+      { author: 'Юлия', date: '12 сентября', stars: 5, text: 'Мягкий материал, приятный на ощупь. Рекомендую!' }
+    ]
+  };
+
+  const app = document.getElementById('app');
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function updateBadges() {
+    const cartCount = Object.values(state.cart).reduce((a, b) => a + b, 0);
+    const cb = document.getElementById('cartBadge');
+    cb.textContent = cartCount;
+    cb.classList.toggle('show', cartCount > 0);
+
+    const fb = document.getElementById('favBadge');
+    fb.textContent = state.favs.size;
+    fb.classList.toggle('show', state.favs.size > 0);
+  }
+
+  function addToCart(id, qty = 1) {
+    state.cart[id] = (state.cart[id] || 0) + qty;
+    updateBadges();
+    toast(`«${PRODUCTS[id].name}» добавлен в корзину`);
+  }
+
+  function toggleFav(id, e) {
+    if (e) e.stopPropagation();
+    if (state.favs.has(id)) {
+      state.favs.delete(id);
+      toast('Удалено из избранного');
+    } else {
+      state.favs.add(id);
+      toast('Добавлено в избранное');
+    }
+    updateBadges();
+    render();
+  }
+
+  function renderPrice(p) {
+    if (p.old) {
+      return `<span class="sale">${fmt(p.price)}</span><s class="old">${fmt(p.old)}</s><span class="disc">${p.disc}</span>`;
+    }
+    return `<span>${fmt(p.price)}</span>`;
+  }
+
+  // Рендер каталога
+  function renderCatalog() {
+    const isAcc = state.category === 'АКСЕССУАРЫ';
+    const heroTitle = isAcc ? 'Аксессуары' : (state.category === 'НОВЫЕ' ? 'Новые товары' : state.category.charAt(0) + state.category.slice(1).toLowerCase());
+    const list = isAcc ? ACC_LIST : NEW_LIST;
+
+    app.innerHTML = `
+      <section class="hero ${isAcc ? 'dashed' : ''}">
+        <span>${heroTitle}</span>
+      </section>
+
+      <nav class="cats" aria-label="Категории товаров">
+        ${CATEGORIES.map(c => `<button type="button" class="${c === state.category ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}
+      </nav>
+
+      <div class="grid">
+        ${list.map(id => {
+          const p = PRODUCTS[id];
+          const isFav = state.favs.has(id);
+          return `
+            <article class="card" data-open="${id}">
+              <div class="thumb">
+                <button type="button" class="fav-btn ${isFav ? 'active' : ''}" data-fav="${id}" aria-label="В избранное">
+                  <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+                </button>
+                ${artSVG(p.svg)}
+              </div>
+              <div class="name">${p.name}</div>
+              <div class="meta"><span class="stars">★★★★★</span> ${p.r} · ${p.n} отзывов</div>
+              <div class="price">${renderPrice(p)}</div>
+              <button class="buy" type="button" data-add="${id}">Добавить в корзину</button>
+            </article>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="pager" aria-label="Страницы">
+        ${[1,2,3].map(n => `<button type="button" class="${state.page === n ? 'active' : ''}" data-page="${n}">${n}</button>`).join('')}
+        <span>...</span>
+        <button type="button" data-page="8">8</button>
+        <button type="button" data-page="${Math.min(8, state.page + 1)}">&gt;</button>
+      </div>
+    `;
+  }
+
+  // Рендер страницы товара
+  function renderProduct() {
+    const p = PRODUCTS[state.activeProductId];
+    const related = ['rel1', 'rel2', 'rel3', 'rel4'].map(id => PRODUCTS[id]);
+
+    app.innerHTML = `
+      <div class="breadcrumbs">
+        <a id="bcHome">Главная</a> / <a id="bcCat">Блокноты</a> / <span>${p.name}</span>
+      </div>
+
+      <section class="detail-top">
+        <div>
+          <div class="gallery-main">${artSVG(p.svg, state.activeThumb)}</div>
+          <div class="gallery-thumbs">
+            <button type="button" class="gallery-thumb ${state.activeThumb === 1 ? 'active' : ''}" data-thumb="1" aria-label="Вид 2">
+              ${artSVG(p.svg, 1)}
+            </button>
+            <button type="button" class="gallery-thumb ${state.activeThumb === 2 ? 'active' : ''}" data-thumb="2" aria-label="Вид 3">
+              ${artSVG(p.svg, 2)}
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-info">
+          <h1>${p.name}</h1>
+          <div class="detail-meta"><span class="stars">★★★★★</span> ${p.r} · ${p.n} отзывов</div>
+          <div class="detail-price price">${renderPrice(p)}</div>
+
+          <div class="qty-row">
+            <button type="button" id="qtyMinus" aria-label="Уменьшить">−</button>
+            <span>${state.detailQty}</span>
+            <button type="button" id="qtyPlus" aria-label="Увеличить">+</button>
+          </div>
+
+          <button type="button" class="btn-black" id="detailAdd">Добавить в корзину</button>
+
+          <p class="detail-desc">
+            Блокнот ArtBook разработан для повседневного использования, это удобный и легко открывающийся блокнот, который поместится в вашей сумке или на рабочем столе. Напечатан и переплетен в Великобритании из шведской бумаги, обложки украшены белым тиснением фольгой, а содержимое блокнота четко отражается на страницах. Для удобства открывания блокноты прошиты нитками в тон.
+          </p>
+        </div>
+      </section>
+
+      <section class="reviews-section">
+        <h2>Отзывы</h2>
+        <div class="detail-meta"><span class="stars">★★★★★</span> 4,8 · ${24 + state.reviews.length} отзывов</div>
+
+        <div class="reviews-grid">
+          ${state.reviews.map(rv => `
+            <div class="review-card">
+              <div class="review-head">
+                <strong>${rv.author}</strong>
+                <span style="color:#555">${rv.date}</span>
+                <span class="stars">${'★'.repeat(rv.stars)}</span>
+              </div>
+              <div>${rv.text}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <form class="review-form" id="reviewForm">
+          <input type="text" id="rvName" placeholder="Ваше имя" required>
+          <select id="rvStars" aria-label="Оценка">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+          </select>
+          <textarea id="rvText" rows="3" placeholder="Ваш отзыв..." required></textarea>
+          <button type="submit" class="btn-black" style="max-width:220px;height:44px;font-size:18px;">Отправить</button>
+        </form>
+
+        <button type="button" class="btn-black" id="toggleReviewForm">Добавить отзыв</button>
+        <button type="button" class="back-link" id="backToList">← Назад к списку</button>
+      </section>
+
+      <section class="related-section">
+        <h2>Вам также может понравиться</h2>
+        <div class="related-grid">
+          ${related.map(r => `
+            <article class="related-card" data-open="${r.id}">
+              <div class="thumb">${artSVG(r.svg)}</div>
+              <div class="name">${r.name}</div>
+              <div class="price">${fmt(r.price)}</div>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+    `;
+  }
+
+  function render() {
+    if (state.view === 'catalog') renderCatalog();
+    else renderProduct();
+    bindEvents();
+  }
+
+  function bindEvents() {
+    // Категории
+    app.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.category = btn.dataset.cat;
+        state.page = 1;
+        state.view = 'catalog';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      });
+    });
+
+    // Открытие карточки товара
+    app.querySelectorAll('[data-open]').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('[data-add]') || e.target.closest('[data-fav]')) return;
+        state.activeProductId = el.dataset.open;
+        state.activeThumb = 0;
+        state.detailQty = 1;
+        state.view = 'product';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      });
+    });
+
+    // Кнопка "Добавить в корзину" в карточке
+    app.querySelectorAll('[data-add]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        addToCart(btn.dataset.add, 1);
+      });
+    });
+
+    // Избранное
+    app.querySelectorAll('[data-fav]').forEach(btn => {
+      btn.addEventListener('click', e => toggleFav(btn.dataset.fav, e));
+    });
+
+    // Пагинация
+    app.querySelectorAll('[data-page]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.page = Number(btn.dataset.page);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      });
+    });
+
+    // События страницы товара
+    const bcHome = document.getElementById('bcHome');
+    const bcCat = document.getElementById('bcCat');
+    const backToList = document.getElementById('backToList');
+    [bcHome, bcCat, backToList].forEach(el => {
+      if (el) el.addEventListener('click', () => {
+        state.view = 'catalog';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      });
+    });
+
+    app.querySelectorAll('[data-thumb]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.thumb);
+        state.activeThumb = state.activeThumb === next ? 0 : next;
+        render();
+      });
+    });
+
+    const qMinus = document.getElementById('qtyMinus');
+    const qPlus = document.getElementById('qtyPlus');
+    if (qMinus) qMinus.addEventListener('click', () => { if (state.detailQty > 1) { state.detailQty--; render(); } });
+    if (qPlus) qPlus.addEventListener('click', () => { state.detailQty++; render(); });
+
+    const dAdd = document.getElementById('detailAdd');
+    if (dAdd) dAdd.addEventListener('click', () => addToCart(state.activeProductId, state.detailQty));
+
+    const tForm = document.getElementById('toggleReviewForm');
+    const rForm = document.getElementById('reviewForm');
+    if (tForm && rForm) {
+      tForm.addEventListener('click', () => rForm.classList.toggle('open'));
+      rForm.addEventListener('submit', e => {
+        e.preventDefault();
+        state.reviews.push({
+          author: document.getElementById('rvName').value.trim(),
+          date: 'Сегодня',
+          stars: Number(document.getElementById('rvStars').value),
+          text: document.getElementById('rvText').value.trim()
+        });
+        toast('Спасибо! Ваш отзыв добавлен');
+        render();
+      });
+    }
+  }
+
+  // ==================== КОРЗИНА ====================
+  const cartDrawer = document.getElementById('cartDrawer');
+  const cartOverlay = document.getElementById('cartOverlay');
+
+  function renderCart() {
+    const body = document.getElementById('cartBody');
+    const ids = Object.keys(state.cart);
+    if (!ids.length) {
+      body.innerHTML = `<p style="font-size:18px;color:#555;text-align:center;margin-top:40px;">Корзина пока пуста</p>`;
+      document.getElementById('cartTotal').textContent = '0 ₸';
+      return;
+    }
+    let total = 0;
+    body.innerHTML = ids.map(id => {
+      const p = PRODUCTS[id];
+      const q = state.cart[id];
+      total += p.price * q;
+      return `
+        <div class="cart-item">
+          <div class="cart-item-img">${artSVG(p.svg)}</div>
+          <div class="cart-item-info">
+            <div class="cart-item-title">${p.name}</div>
+            <div class="cart-item-price">${fmt(p.price)}</div>
+            <div class="cart-item-qty">
+              <button type="button" data-cdec="${id}">−</button>
+              <span>${q}</span>
+              <button type="button" data-cinc="${id}">+</button>
+            </div>
+          </div>
+          <button type="button" data-cdel="${id}" style="font-size:22px;padding:4px 8px;" aria-label="Удалить">&times;</button>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('cartTotal').textContent = fmt(total);
+
+    body.querySelectorAll('[data-cdec]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.cdec;
+      if (state.cart[id] > 1) state.cart[id]--; else delete state.cart[id];
+      updateBadges(); renderCart();
+    }));
+    body.querySelectorAll('[data-cinc]').forEach(b => b.addEventListener('click', () => {
+      state.cart[b.dataset.cinc]++; updateBadges(); renderCart();
+    }));
+    body.querySelectorAll('[data-cdel]').forEach(b => b.addEventListener('click', () => {
+      delete state.cart[b.dataset.cdel]; updateBadges(); renderCart();
+    }));
+  }
+
+  function openCart() { renderCart(); cartDrawer.classList.add('open'); cartOverlay.classList.add('open'); }
+  function closeCart() { cartDrawer.classList.remove('open'); cartOverlay.classList.remove('open'); }
+
+  document.getElementById('cartIcon').addEventListener('click', openCart);
+  document.getElementById('closeCart').addEventListener('click', closeCart);
+  cartOverlay.addEventListener('click', closeCart);
+  document.getElementById('checkoutBtn').addEventListener('click', () => {
+    if (!Object.keys(state.cart).length) return toast('Добавьте товары в корзину');
+    state.cart = {}; updateBadges(); closeCart();
+    toast('Заказ успешно оформлен!');
+  });
+
+  // ==================== АВТОРИЗАЦИЯ И МЕНЮ ====================
+  const authOverlay = document.getElementById('authOverlay');
+  const openAuthFn = e => { if (e) e.preventDefault(); authOverlay.classList.add('open'); };
+  document.getElementById('openAuth').addEventListener('click', openAuthFn);
+  document.getElementById('openAuthMobile').addEventListener('click', openAuthFn);
+  document.getElementById('profileIcon').addEventListener('click', openAuthFn);
+  document.getElementById('closeAuth').addEventListener('click', () => authOverlay.classList.remove('open'));
+  authOverlay.addEventListener('click', e => { if (e.target === authOverlay) authOverlay.classList.remove('open'); });
+  document.getElementById('authForm').addEventListener('submit', e => {
+    e.preventDefault();
+    authOverlay.classList.remove('open');
+    toast('Вы успешно вошли в аккаунт');
+  });
+
+  document.getElementById('favIcon').addEventListener('click', () => {
+    toast(state.favs.size ? `В избранном товаров: ${state.favs.size}` : 'Избранное пока пусто');
+  });
+
+  document.getElementById('logoBtn').addEventListener('click', () => {
+    state.view = 'catalog'; state.category = 'НОВЫЕ'; window.scrollTo({ top: 0, behavior: 'smooth' }); render();
+  });
+  document.getElementById('footerCatalog').addEventListener('click', () => {
+    state.view = 'catalog'; state.category = 'НОВЫЕ'; window.scrollTo({ top: 0, behavior: 'smooth' }); render();
+  });
+  document.getElementById('footerSales').addEventListener('click', () => {
+    state.view = 'catalog'; state.category = 'НОВЫЕ'; window.scrollTo({ top: 0, behavior: 'smooth' }); render();
+  });
+
+  document.getElementById('burgerBtn').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  });
+
+  document.querySelectorAll('[data-toast]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      toast(el.dataset.toast);
+      document.getElementById('mobileMenu').classList.remove('open');
+    });
+  });
+
+  document.getElementById('subForm').addEventListener('submit', e => {
+    e.preventDefault();
+    document.getElementById('subEmail').value = '';
+    toast('Вы успешно подписались на новости и акции!');
+  });
+
+  // Первый рендер
+  render();
+</script>
+</body>
+</html>
