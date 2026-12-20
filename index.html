@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArtBox — Интернет-магазин</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sale: #5982a2;
+    --old: #8da9bf;
+    --bg: #fff;
+    --fg: #000;
+    --muted: #666;
+    --border: #000;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: 'Jost', Arial, sans-serif; line-height: 1.4; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 40px; }
+
+  /* Шапка */
+  header.top { background: #000; color: #fff; height: 90px; position: sticky; top: 0; z-index: 50; }
+  header.top .wrap { display: flex; align-items: center; height: 100%; gap: 36px; }
+  .logo {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 2px solid #fff; padding: 4px 10px; line-height: 0.95;
+    font-family: Georgia, serif; font-size: 20px; letter-spacing: 1px; flex-shrink: 0;
+  }
+  nav.main-nav { display: flex; align-items: center; gap: 32px; }
+  nav.main-nav a { font-weight: 600; font-size: 18px; white-space: nowrap; transition: opacity .2s; }
+  nav.main-nav a:hover { opacity: .75; }
+  .icons { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+  .icon-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: #fff; }
+  .icon-btn svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 1.8; }
+  .badge {
+    position: absolute; top: -4px; right: -6px; background: #fff; color: #000;
+    font-size: 11px; font-weight: 600; min-width: 18px; height: 18px;
+    border-radius: 9px; display: none; align-items: center; justify-content: center; padding: 0 4px;
+  }
+  .badge.show { display: flex; }
+
+  /* Баннер в клетку */
+  .hero {
+    margin-top: 36px; height: 200px; border: 1px solid #000;
+    background-color: #fff;
+    background-image:
+      linear-gradient(#d8d8d8 1px, transparent 1px),
+      linear-gradient(90deg, #d8d8d8 1px, transparent 1px);
+    background-size: 14px 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero span { background: #fff; padding: 6px 28px; font-size: 38px; font-weight: 400; }
+
+  /* Полоса категорий */
+  .cats { display: flex; margin-top: 24px; border: 1px solid #000; height: 64px; overflow-x: auto; }
+  .cats button {
+    flex: 1; min-width: 110px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 400; border-left: 1px solid #000; letter-spacing: .5px;
+    transition: background .15s, color .15s; white-space: nowrap; padding: 0 10px;
+  }
+  .cats button:first-child { border-left: 0; }
+  .cats button:hover { background: #f2f2f2; }
+  .cats button.active { background: #000; color: #fff; }
+
+  /* Сетка товаров */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 54px 48px; margin-top: 56px; }
+  .card { display: flex; flex-direction: column; cursor: pointer; }
+  .thumb {
+    aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .14); background: #f5f5f5;
+    display: flex; align-items: center; justify-content: center; position: relative;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .card:hover .thumb { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb .ph { font-size: 14px; color: #777; text-align: center; padding: 12px; }
+  .name { font-size: 19px; margin: 14px 0 4px; line-height: 1.25; }
+  .meta { font-size: 15px; color: #222; }
+  .price { font-size: 19px; margin-top: 4px; }
+  .price .sale { color: var(--sale); font-weight: 500; }
+  .price .old { color: #999; text-decoration: line-through; margin: 0 6px; font-size: 16px; }
+  .buy {
+    margin-top: 12px; align-self: flex-start; font-size: 19px; font-weight: 400;
+    padding: 4px 0; border-bottom: 1px solid transparent; transition: border-color .2s;
+  }
+  .buy:hover { border-bottom-color: #000; }
+
+  /* Пагинация */
+  .pager { margin-top: 56px; text-align: center; font-size: 24px; display: flex; justify-content: center; gap: 18px; }
+  .pager button { padding: 4px 8px; }
+  .pager button.active { font-weight: 600; text-decoration: underline; }
+
+  /* Страница товара */
+  .breadcrumbs { margin-top: 28px; font-size: 15px; color: #555; }
+  .breadcrumbs a:hover { text-decoration: underline; }
+  .product-view { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 24px; align-items: start; }
+  .p-main-img {
+    border-radius: 20px; overflow: hidden; box-shadow: 0 4px 18px rgba(0, 0, 0, .14);
+    background: #f5f5f5; aspect-ratio: 4 / 3;
+  }
+  .p-main-img img { width: 100%; height: 100%; object-fit: cover; }
+  .p-thumbs { display: flex; gap: 14px; margin-top: 16px; }
+  .p-thumbs div {
+    width: 96px; height: 76px; border-radius: 12px; overflow: hidden; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,.1); border: 2px solid transparent;
+  }
+  .p-thumbs div.active { border-color: #000; }
+  .p-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .p-info h1 { font-size: 32px; font-weight: 400; margin: 0 0 8px; }
+  .p-price { font-size: 24px; margin: 12px 0 20px; }
+  .p-price .sale { color: var(--sale); }
+  .p-price .old { color: #999; text-decoration: line-through; margin: 0 8px; }
+  .qty-row { display: inline-flex; align-items: center; border: 1px solid #000; height: 42px; margin-bottom: 18px; }
+  .qty-row button { width: 42px; height: 100%; font-size: 20px; }
+  .qty-row span { width: 44px; text-align: center; font-size: 18px; }
+  .btn-black {
+    display: inline-block; background: #000; color: #fff; padding: 12px 36px;
+    font-size: 18px; border: 1px solid #000; transition: opacity .2s;
+  }
+  .btn-black:hover { opacity: .85; }
+  .btn-outline {
+    display: inline-block; background: #fff; color: #000; padding: 10px 28px;
+    font-size: 17px; border: 1px solid #000;
+  }
+  .p-desc { margin-top: 24px; font-size: 17px; line-height: 1.55; color: #222; }
+  .reviews-sec { margin-top: 48px; }
+  .reviews-sec h3 { font-size: 22px; font-weight: 400; margin: 0 0 8px; }
+  .reviews-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 20px 0 28px; }
+  .review-card { font-size: 16px; }
+  .review-head { font-weight: 500; margin-bottom: 6px; }
+  .back-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 18px; }
+  .related-sec { margin-top: 64px; border-top: 1px solid #000; padding-top: 36px; }
+  .related-sec h3 { font-size: 24px; font-weight: 400; margin: 0 0 28px; }
+  .related-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+
+  /* Корзина (Frame 11) */
+  .cart-view { margin-top: 36px; }
+  .cart-view h1 { font-size: 32px; font-weight: 400; margin: 0 0 28px; }
+  .cart-item {
+    display: grid; grid-template-columns: 180px 1fr auto; gap: 28px;
+    padding: 24px 0; border-top: 1px solid #ccc; align-items: center;
+  }
+  .cart-item:last-of-type { border-bottom: 1px solid #ccc; }
+  .cart-item-img { border-radius: 16px; overflow: hidden; box-shadow: 0 3px 14px rgba(0,0,0,.14); aspect-ratio: 4/3; background: #f5f5f5; }
+  .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cart-item-title { font-size: 21px; margin-bottom: 4px; }
+  .cart-item-price { font-size: 19px; margin: 8px 0 12px; }
+  .cart-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .cart-summary { margin-top: 32px; text-align: right; }
+  .cart-summary .total-text { font-size: 22px; margin-bottom: 16px; }
+
+  /* Подвал */
+  footer { margin-top: 90px; border-top: 1px solid #000; padding: 36px 0 54px; font-size: 17px; color: #333; }
+  .sub { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .sub .label { width: 230px; }
+  .sub input {
+    width: 360px; max-width: 100%; height: 46px; border: 0; border-radius: 8px;
+    background: #ebebeb; padding: 0 20px; font: inherit; color: #000;
+  }
+  .sub button { font-size: 17px; padding: 8px 14px; }
+  .sub .contacts { margin-left: auto; line-height: 1.55; }
+  .links { margin-top: 40px; line-height: 1.75; }
+  .links a.blue { color: #529ed8; }
+
+  /* Модальное окно входа (Frame 16) */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff; width: 100%; max-width: 420px; padding: 36px 32px;
+    position: relative; box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  }
+  .modal-close { position: absolute; top: 14px; right: 16px; font-size: 26px; line-height: 1; }
+  .modal h2 { font-size: 24px; font-weight: 400; text-align: center; margin: 0 0 24px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 14px; margin-bottom: 6px; color: #333; }
+  .field input { width: 100%; height: 44px; border: 1px solid #bbb; padding: 0 12px; font: inherit; }
+  .forgot { display: block; text-align: right; font-size: 13px; color: #555; margin: -8px 0 18px; }
+  .modal .btn-black, .modal .btn-outline { width: 100%; text-align: center; margin-bottom: 10px; }
+  .socials { text-align: center; margin-top: 18px; font-size: 13px; color: #555; }
+  .social-icons { display: flex; justify-content: center; gap: 18px; margin-top: 10px; font-weight: 600; font-size: 18px; color: #000; }
+
+  /* Тост */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: #000; color: #fff;
+    padding: 12px 22px; font-size: 15px; opacity: 0; pointer-events: none;
+    transform: translateY(10px); transition: all .25s ease; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Планшет */
+  @media (max-width: 1023px) {
+    .wrap { padding: 0 24px; }
+    header.top { height: 74px; }
+    nav.main-nav { gap: 18px; }
+    nav.main-nav a { font-size: 15px; }
+    .hero { height: 150px; }
+    .hero span { font-size: 28px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 36px 28px; }
+    .product-view { grid-template-columns: 1fr; }
+    .related-grid { grid-template-columns: repeat(2, 1fr); }
+    .sub .contacts { margin-left: 0; width: 100%; }
+  }
+
+  /* Мобильная */
+  @media (max-width: 767px) {
+    .wrap { padding: 0 18px; }
+    header.top { height: 60px; }
+    .logo { font-size: 15px; padding: 3px 7px; }
+    nav.main-nav { display: none; }
+    .hero { height: 100px; margin-top: 20px; }
+    .hero span { font-size: 20px; padding: 4px 16px; }
+    .cats { height: 42px; margin-top: 14px; }
+    .cats button { font-size: 12px; min-width: 82px; }
+    .grid { grid-template-columns: 1fr; gap: 32px; margin-top: 28px; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .cart-item { grid-template-columns: 100px 1fr; gap: 14px; }
+    .cart-item-actions { grid-column: 1 / -1; }
+    .sub { flex-direction: column; align-items: stretch; gap: 14px; }
+    .sub .label, .sub input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" onclick="goHome()"><span>Art</span><span>Box</span></a>
+    <nav class="main-nav">
+      <a onclick="showToast('Доставка по Казахстану от 1 до 5 дней')">Доставка и оплата</a>
+      <a onclick="switchCat('new')">Скидки и акции</a>
+      <a onclick="showToast('Новые поступления уже в каталоге!')">Новости</a>
+      <a onclick="openAuth()">Войти/Регистрация</a>
+    </nav>
+    <div class="icons">
+      <button class="icon-btn" onclick="openAuth()" aria-label="Профиль">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6 19c1.5-2.5 3.5-3.5 6-3.5s4.5 1 6 3.5"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openCart()" aria-label="Корзина">
+        <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+        <span class="badge" id="cart-badge">0</span>
+      </button>
+      <button class="icon-btn" onclick="showToast('Алматы / Актобе — пункты выдачи')" aria-label="Адреса">
+        <svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <div class="sub">
+      <div class="label">Подписаться на новости и акции</div>
+      <input type="email" id="sub-email" placeholder="Email" aria-label="Email">
+      <button type="button" onclick="subscribe()">Подписаться</button>
+      <div class="contacts">
+        Контакты<br>+7 778 467 7705<br>artbox@gmail.com
+      </div>
+    </div>
+    <div class="links">
+      Интернет-магазин<br>
+      <a class="blue" onclick="goHome()">Каталог товаров</a><br>
+      <a onclick="showToast('Доставка по Казахстану и оплата картой')">Доставка и оплата</a><br>
+      <a onclick="switchCat('new')">Скидки и акции</a><br>
+      <a class="blue" onclick="showToast('artbox@gmail.com · +7 778 467 7705')">Контакты</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Модальное окно входа (Frame 16) -->
+<div class="modal-bg" id="auth-modal" onclick="if(event.target===this) closeAuth()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuth()">&times;</button>
+    <h2>Вход в личный кабинет</h2>
+    <div class="field">
+      <label>Логин</label>
+      <input type="text" placeholder="Email или телефон">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input type="password" placeholder="••••••••">
+    </div>
+    <a class="forgot" onclick="showToast('Ссылка для восстановления отправлена на почту')">Забыл пароль?</a>
+    <button class="btn-black" onclick="loginSubmit()">Войти</button>
+    <button class="btn-outline" onclick="loginSubmit('Регистрация выполнена!')">Регистрация</button>
+    <div class="socials">
+      Войти с помощью
+      <div class="social-icons">
+        <button onclick="loginSubmit('Вход через Apple')"></button>
+        <button onclick="loginSubmit('Вход через Google')">G</button>
+        <button onclick="loginSubmit('Вход через Facebook')">f</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const PRODUCTS = {
+    notebooks: { name: 'Блокноты ArtBook', r: 4.9, n: 18, price: 2790, old: 3290, disc: '−19%', img: 'TTTTEEE.webp', desc: 'Блокнот ArtBook разработан для повседневного использования, это удобный и легко открывающийся блокнот, который поместится в вашей сумке или на рабочем столе. Напечатан и переплетен из качественной бумаги.' },
+    markers:   { name: 'Цветные фломастеры', r: 4.8, n: 26, price: 2490, old: 3200, disc: '−17%', img: 'tombowcolor.avif', desc: 'Яркий набор фломастеров для скетчинга, выделения текста и творческих заметок.' },
+    case:      { name: 'Пенал', r: 4.8, n: 32, price: 1900, img: 'пенал.webp', desc: 'Стильный кожаный пенал на молнии, вмещает до 15 ручек и карандашей.' },
+    eraser:    { name: 'Ластик для карандаша', r: 4.9, n: 15, price: 1750, img: 'ласт.webp', desc: 'Мягкий ластик-карандаш, аккуратно стирает графит, не повреждая бумагу.' },
+    paints:    { name: 'Набор Красок Р&С', r: 4.8, n: 32, price: 7490, img: 'аквааа.webp', desc: 'Набор акварельных красок из 24 насыщенных оттенков с кисточкой в компактном футляре.' },
+    envelope:  { name: 'Пенал в виде конверта', r: 4.8, n: 22, price: 11890, img: 'конверт.webp', desc: 'Лаконичный пенал-конверт для хранения канцелярии, стикеров и документов.' },
+    stamps:    { name: 'Почтовые марки с изображением болгарской флоры', r: 4.9, n: 15, price: 1750, img: 'bulgflowers.webp', desc: 'Винтажный набор декоративных марок с ботаническими иллюстрациями для скрапбукинга и открыток.' },
+    pen:       { name: 'Шариковая ручка цветная', r: 4.8, n: 32, price: 2750, img: 'ballograf_new2.webp', desc: 'Классическая шведская шариковая ручка с плавным ходом и ярким корпусом.' },
+    calendar:  { name: 'Вечный календарь', r: 4.8, n: 22, price: 28890, img: 'канлен.webp', desc: 'Настенный и настольный вечный календарь в минималистичном дизайне.' },
+    storage:   { name: 'Металлический набор для хранения', r: 4.9, n: 4, price: 8990, img: 'indexbox1.avif', desc: 'Прочный металлический органайзер для порядка на рабочем столе.' },
+    sandwich:  { name: 'Сендвич карточка', r: 4.8, n: 32, price: 5950, img: 'сендвич.webp', desc: 'Оригинальная объёмная открытка в виде сэндвича — отличный подарок с юмором.' },
+    planner:   { name: 'Ежедневник DayPlan', r: 4.8, n: 22, price: 6890, img: 'ежед.webp', desc: 'Удобный ежедневник с чёткой сеткой планирования задач на каждый день.' },
+    // Дополнительные товары из категорий
+    ballpens:  { name: 'Набор цветных ручек', r: 4.8, n: 19, price: 3290, img: 'шар ручка.webp', desc: 'Набор ярких ручек для учёбы, офиса и креативных записей.' },
+    bwbooks:   { name: 'Тетрадь в клетку Ч/Б', r: 4.9, n: 12, price: 2100, img: 'тетрадь белый чер.webp', desc: 'Строгая монохромная тетрадь для записей и эскизов.' },
+    bell:      { name: 'Настольный колокольчик', r: 4.7, n: 8, price: 4500, img: 'bell1.webp', desc: 'Декоративный колокольчик для праздничного настроения.' },
+    candles:   { name: 'Клипсы для свечей', r: 4.8, n: 14, price: 3900, img: 'candleclips2.webp', desc: 'Набор металлических держателей для праздничных свечей.' },
+    candy:     { name: 'Подарочный пакет Candy', r: 4.9, n: 21, price: 1200, img: 'candybag.webp', desc: 'Яркий пакет для упаковки новогодних подарков.' },
+    santa:     { name: 'Открытка Santa', r: 4.9, n: 17, price: 950, img: 'childsanta2.webp', desc: 'Рождественская открытка в ретро-стиле.' },
+    matches:   { name: 'Праздничные спички', r: 4.8, n: 11, price: 1650, img: 'santamatches3.webp', desc: 'Коллекционный коробок длинных спичек для свечей.' },
+    pencil:    { name: 'Карандаш ThisPencil', r: 4.9, n: 30, price: 890, img: 'thispencil.webp', desc: 'Классический графитовый карандаш с идеальным балансом.' },
+    stapler:   { name: 'Степлер компактный', r: 4.7, n: 9, price: 3400, img: 'staplersnew.webp', desc: 'Надёжный металлический степлер для рабочего стола.' },
+    setbox:    { name: 'Подарочный набор', r: 4.9, n: 16, price: 12400, img: 'набор.webp', desc: 'Собранный вручную набор канцелярии для творчества.' },
+    cibooks:   { name: 'Серия блокнотов CI', r: 4.8, n: 13, price: 4940, img: 'ci_books1.webp', desc: 'Блокноты в пастельных тонах на плотной бумаге.' },
+    colourbox: { name: 'Цветная коробка для хранения', r: 4.8, n: 7, price: 6200, img: 'colourbox21.webp', desc: 'Яркая коробка-органайзер для мелочей и аксессуаров.' },
+    mark:      { name: 'Набор закладок Mark', r: 4.9, n: 24, price: 1450, img: 'mark.webp', desc: 'Удобные закладки для книг, блокнотов и планеров.' },
+    scripto:   { name: 'Механический карандаш Scripto', r: 4.8, n: 15, price: 2950, img: 'scripto1.webp', desc: 'Винтажный дизайн и точная подача грифеля.' },
+    maori:     { name: 'Бумага для записей Maori', r: 4.8, n: 6, price: 2300, img: 'maori.webp', desc: 'Стильный блок для быстрых заметок на столе.' },
+    formosa:   { name: 'Блокнот Formosa', r: 4.9, n: 10, price: 3780, img: 'formosa1.webp', desc: 'Компактный блокнот в мягкой обложке.' },
+    woodhand:  { name: 'Деревянная подставка', r: 4.8, n: 12, price: 9800, img: 'woodhand.avif', desc: 'Фигурная подставка из натурального дерева.' },
+    atom:      { name: 'Клей / Диспенсер Atom', r: 4.7, n: 5, price: 4100, img: 'atom4.webp', desc: 'Дизайнерский аксессуар для рабочего пространства.' },
+    toyopas:   { name: 'Фломастеры Toyopas', r: 4.8, n: 14, price: 3600, img: 'toyopas1.webp', desc: 'Набор пастельных и ярких маркеров для иллюстраций.' }
+  };
+
+  const CATEGORIES = {
+    new:         { title: 'Новые товары', label: 'НОВЫЕ', items: ['notebooks','markers','case','eraser','paints','envelope','stamps','pen','calendar','storage','sandwich','planner'] },
+    christmas:   { title: 'Рождество', label: 'РОЖДЕСТВО', items: ['santa','candles','matches','bell','candy','setbox','stamps','envelope','planner'] },
+    writing:     { title: 'Письмо', label: 'ПИСЬМО', items: ['pen','ballpens','pencil','scripto','eraser','case','notebooks','bwbooks','mark'] },
+    drawing:     { title: 'Рисование', label: 'РИСОВАНИЕ', items: ['paints','markers','toyopas','pencil','eraser','formosa','bwbooks','cibooks','notebooks'] },
+    accessories: { title: 'Аксессуары', label: 'АКСЕССУАРЫ', items: ['case','envelope','storage','stapler','calendar','woodhand','colourbox','atom','mark'] },
+    paper:       { title: 'Бумага', label: 'БУМАГА', items: ['notebooks','planner','cibooks','bwbooks','formosa','maori','sandwich','stamps','santa'] }
+  };
+
+  let state = {
+    view: 'catalog', // catalog | product | cart
+    cat: 'new',
+    activeProduct: 'notebooks',
+    qty: 1,
+    cart: JSON.parse(localStorage.getItem('artbox_cart') || '[]'),
+    reviews: [
+      { author: 'Светлана', date: '18 октября', text: 'Очень удобный, качество супер!' },
+      { author: 'Юлия', date: '12 сентября', text: 'Мягкий материал, приятный на ощупь. Рекомендую!' }
+    ]
+  };
+
+  const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
+
+  function saveCart() {
+    localStorage.setItem('artbox_cart', JSON.stringify(state.cart));
+    const count = state.cart.reduce((s, i) => s + i.qty, 0);
+    const b = document.getElementById('cart-badge');
+    b.textContent = count;
+    b.classList.toggle('show', count > 0);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function addToCart(id, qty = 1, e) {
+    if (e) e.stopPropagation();
+    const existing = state.cart.find(i => i.id === id);
+    if (existing) existing.qty += qty;
+    else state.cart.push({ id, qty });
+    saveCart();
+    showToast(`«${PRODUCTS[id].name}» добавлен в корзину`);
+  }
+
+  function imgTag(id) {
+    const p = PRODUCTS[id];
+    return `<img src="${encodeURI(p.img)}" alt="${p.name}" onerror="this.style.display='none';this.parentNode.innerHTML='<div class=ph>${p.name}</div>'">`;
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+    if (state.view === 'catalog') {
+      const cat = CATEGORIES[state.cat];
+      const catsHtml = Object.entries(CATEGORIES).map(([k, v]) =>
+        `<button class="${state.cat === k ? 'active' : ''}" onclick="switchCat('${k}')">${v.label}</button>`
+      ).join('');
+      const cardsHtml = cat.items.map(id => {
+        const p = PRODUCTS[id];
+        const priceHtml = p.old
+          ? `<span class="sale">${fmt(p.price)}</span><s class="old">${fmt(p.old)}</s><span>${p.disc}</span>`
+          : `<span>${fmt(p.price)}</span>`;
+        return `
+          <article class="card" onclick="openProduct('${id}')">
+            <div class="thumb">${imgTag(id)}</div>
+            <div class="name">${p.name}</div>
+            <div class="meta">★★★★★ ${p.r} · ${p.n} отзывов</div>
+            <div class="price">${priceHtml}</div>
+            <button class="buy" type="button" onclick="addToCart('${id}', 1, event)">Добавить в корзину</button>
+          </article>`;
+      }).join('');
+      app.innerHTML = `
+        <section class="hero"><span>${cat.title}</span></section>
+        <nav class="cats">${catsHtml}</nav>
+        <div class="grid">${cardsHtml}</div>
+        <div class="pager">
+          <button class="active">1</button><button onclick="showToast('Страница 2 в разработке')">2</button><button onclick="showToast('Страница 3 в разработке')">3</button><span>...</span><button>8</button><button>&gt;</button>
+        </div>`;
+    } else if (state.view === 'product') {
+      const p = PRODUCTS[state.activeProduct];
+      const priceHtml = p.old
+        ? `<span class="sale">${fmt(p.price)}</span><s class="old">${fmt(p.old)}</s><span>${p.disc}</span>`
+        : `<span>${fmt(p.price)}</span>`;
+      const related = ['notebooks','formosa','cibooks','bwbooks'].filter(x => x !== state.activeProduct).slice(0, 4);
+      const revHtml = state.reviews.map(r => `
+        <div class="review-card">
+          <div class="review-head">${r.author} · ${r.date} &nbsp; ★★★★★</div>
+          <div>${r.text}</div>
+        </div>`).join('');
+      app.innerHTML = `
+        <div class="breadcrumbs"><a onclick="goHome()">Главная</a> / <a onclick="goHome()">Каталог</a> / ${p.name}</div>
+        <section class="product-view">
+          <div>
+            <div class="p-main-img">${imgTag(state.activeProduct)}</div>
+            <div class="p-thumbs">
+              <div class="active">${imgTag(state.activeProduct)}</div>
+              <div onclick="openProduct('notebooks')">${imgTag('notebooks')}</div>
+            </div>
+          </div>
+          <div class="p-info">
+            <h1>${p.name}</h1>
+            <div class="meta">★★★★★ ${p.r} · ${p.n} отзывов</div>
+            <div class="p-price">${priceHtml}</div>
+            <div class="qty-row">
+              <button onclick="changeQty(-1)">−</button>
+              <span id="p-qty">${state.qty}</span>
+              <button onclick="changeQty(1)">+</button>
+            </div><br>
+            <button class="btn-black" onclick="addToCart('${state.activeProduct}', state.qty)">Добавить в корзину</button>
+            <p class="p-desc">${p.desc}</p>
+          </div>
+        </section>
+        <section class="reviews-sec">
+          <h3>Отзывы</h3>
+          <div class="meta">★★★★★ ${p.r} · ${p.n} отзывов</div>
+          <div class="reviews-grid">${revHtml}</div>
+          <button class="btn-black" onclick="addReview()">Добавить отзыв</button><br>
+          <a class="back-link" onclick="goHome()">← Назад к списку</a>
+        </section>
+        <section class="related-sec">
+          <h3>Вам также может понравиться</h3>
+          <div class="related-grid">
+            ${related.map(id => `
+              <article class="card" onclick="openProduct('${id}')">
+                <div class="thumb">${imgTag(id)}</div>
+                <div class="name">${PRODUCTS[id].name}</div>
+                <div class="price">${fmt(PRODUCTS[id].price)}</div>
+              </article>`).join('')}
+          </div>
+        </section>`;
+    } else if (state.view === 'cart') {
+      const totalItems = state.cart.reduce((s, i) => s + i.qty, 0);
+      const totalSum = state.cart.reduce((s, i) => s + PRODUCTS[i.id].price * i.qty, 0);
+      const itemsHtml = state.cart.length ? state.cart.map(item => {
+        const p = PRODUCTS[item.id];
+        return `
+          <div class="cart-item">
+            <div class="cart-item-img">${imgTag(item.id)}</div>
+            <div>
+              <div class="cart-item-title">${p.name}</div>
+              <div class="meta">★★★★★ ${p.r} · ${p.n} отзывов</div>
+              <div class="cart-item-price">${fmt(p.price)}</div>
+            </div>
+            <div class="cart-item-actions cart-controls">
+              <div class="qty-row" style="margin:0">
+                <button onclick="updateCartQty('${item.id}', -1)">−</button>
+                <span>${item.qty}</span>
+                <button onclick="updateCartQty('${item.id}', 1)">+</button>
+              </div>
+              <button class="btn-outline" onclick="checkoutItem('${item.id}')">Купить</button>
+            </div>
+          </div>`;
+      }).join('') : `<p style="font-size:20px;color:#666;margin:40px 0">Корзина пока пуста.</p>`;
+      app.innerHTML = `
+        <section class="cart-view">
+          <h1>Корзина</h1>
+          ${itemsHtml}
+          <div class="cart-summary">
+            <div class="total-text">Товаров в заказе: <b>${totalItems}</b> · Сумма: <b>${fmt(totalSum)}</b></div>
+            ${state.cart.length ? `<button class="btn-black" onclick="checkoutAll()">Оформить заказ</button><br>` : ''}
+            <a class="back-link" onclick="goHome()">← Назад к списку</a>
+          </div>
+        </section>`;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchCat(cat) { state.cat = cat; state.view = 'catalog'; render(); }
+  function goHome() { state.view = 'catalog'; render(); }
+  function openProduct(id) { state.activeProduct = id; state.qty = 1; state.view = 'product'; render(); }
+  function openCart() { state.view = 'cart'; render(); }
+  function changeQty(d) { state.qty = Math.max(1, state.qty + d); document.getElementById('p-qty').textContent = state.qty; }
+  function updateCartQty(id, d) {
+    const it = state.cart.find(i => i.id === id);
+    if (!it) return;
+    it.qty += d;
+    if (it.qty <= 0) state.cart = state.cart.filter(i => i.id !== id);
+    saveCart(); render();
+  }
+  function checkoutItem(id) {
+    state.cart = state.cart.filter(i => i.id !== id);
+    saveCart(); showToast('Заказ на выбранный товар оформлен!'); render();
+  }
+  function checkoutAll() {
+    state.cart = []; saveCart(); showToast('Спасибо! Ваш заказ успешно оформлен.'); render();
+  }
+  function addReview() {
+    const txt = prompt('Напишите ваш отзыв о товаре:');
+    if (txt && txt.trim()) {
+      state.reviews.unshift({ author: 'Вы', date: 'сегодня', text: txt.trim() });
+      render(); showToast('Отзыв добавлен!');
+    }
+  }
+  function subscribe() {
+    const v = document.getElementById('sub-email').value.trim();
+    if (!v) return showToast('Введите ваш Email');
+    document.getElementById('sub-email').value = '';
+    showToast('Вы подписались на новости и акции!');
+  }
+  function openAuth() { document.getElementById('auth-modal').classList.add('open'); }
+  function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+  function loginSubmit(msg = 'Вы успешно вошли в личный кабинет!') { closeAuth(); showToast(msg); }
+
+  saveCart();
+  render();
+</script>
+</body>
+</html>
